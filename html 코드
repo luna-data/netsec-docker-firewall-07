@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Secure Web Server</title>
+  <style>
+    body { font-family: sans-serif; background: #f4f6f8; margin: 0; }
+    .box { max-width: 640px; margin: 80px auto; background: #fff;
+           padding: 40px; border-radius: 12px; box-shadow: 0 2px 8px #0002; }
+    h1 { color: #1a4d8f; }
+    .ok { color: #1a7f37; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>도커 기반 안전한 Linux 웹서버</h1>
+    <p class="ok">이 페이지는 방화벽 컨테이너를 거쳐 TCP 80으로 제공되고 있습니다.</p>
+    <p>웹서버: nginx (Docker 컨테이너)</p>
+    <p>팀: 우리 팀 이름</p>
+    <p>팀원:팀원1, 팀원2, 팀원3, 팀원4, 팀원5</p>
+  </div>
+</body>
+</html>
