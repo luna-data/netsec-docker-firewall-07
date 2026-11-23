@@ -1,0 +1,24 @@
+﻿lsb_release -a          # Ubuntu 버전 확인 (메모해 두기)
+ping -c 3 google.com    # 응답 3줄이 나오면 인터넷 OK
+ip -4 addr
+
+sudo apt update
+sudo apt install -y docker.io docker-compose-v2 git curl
+sudo systemctl enable --now docker
+sudo usermod -aG docker $USER
+sudo reboot
+
+docker run --rm hello-world     # "Hello from Docker!"가 나오면 성공
+docker compose version
+
+
+mkdir -p ~/secure-web/web/html ~/secure-web/firewall
+cd ~/secure-web
+nano web/html/index.html
+
+docker run --rm -d --name webtest -p 8080:80 -v ~/secure-web/web/html:/usr/share/nginx/html:ro nginx:alpine
+curl http://localhost:8080
+docker stop webtest
+
+nano docker-compose.yml     # 문서의 docker-compose.yml 붙여넣기 → 저장
+nano .env                   # 아래 두 줄 입력 → 저장
