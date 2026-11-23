@@ -14,9 +14,37 @@ if [ -z "$ADMIN_IP" ]; then
     exit 1
 fi
 
-# 위험한 전체 허용 주소 사용 방지
-if [ "$ADMIN_IP" = "0.0.0.0/0" ]; then
-    echo "ERROR: 전체 IP를 관리자로 허용할 수 없습니다."
+# 관리 접속은 단일 IPv4 주소(또는 /32)만 허용
+# CIDR 대역 전체 허용(예: 0/0, 192.168.0.0/24) 방지
+case "$ADMIN_IP" in
+    */32) ADMIN_HOST="${ADMIN_IP%/32}" ;;
+    */*) echo "ERROR: ADMIN_IP에는 단일 IPv4 주소 또는 /32만 사용할 수 있습니다." >&2; exit 1 ;;
+    *) ADMIN_HOST="$ADMIN_IP" ;;
+esac
+
+case "$ADMIN_HOST" in
+    *[!0-9.]*|.*|*.|*..*|"")
+        echo "ERROR: 올바른 IPv4 주소를 입력하세요." >&2
+        exit 1
+        ;;
+esac
+
+old_ifs=$IFS
+IFS=.
+set -- $ADMIN_HOST
+IFS=$old_ifs
+if [ "$#" -ne 4 ]; then
+    echo "ERROR: IPv4 주소는 점으로 구분된 숫자 4개여야 합니다." >&2
+    exit 1
+fi
+for octet do
+    if [ "$octet" -gt 255 ]; then
+        echo "ERROR: IPv4 주소의 각 숫자는 0~255여야 합니다." >&2
+        exit 1
+    fi
+done
+if [ "$ADMIN_HOST" = "0.0.0.0" ]; then
+    echo "ERROR: 관리자 주소로 0.0.0.0을 사용할 수 없습니다." >&2
     exit 1
 fi
 
@@ -35,13 +63,11 @@ iptables -A INPUT -m conntrack \
 iptables -A INPUT -p tcp --dport 80 -j ACCEPT
 
 # 4. 지정된 관리자 IP에만 SSH 허용
-if [ -n "$ADMIN_IP" ]; then
-    iptables -A INPUT \
-        -p tcp \
-        -s "$ADMIN_IP" \
-        --dport 22 \
-        -j ACCEPT
-fi
+iptables -A INPUT \
+    -p tcp \
+    -s "$ADMIN_IP" \
+    --dport 22 \
+    -j ACCEPT
 
 # 5. 그 외 모든 INPUT 접근 차단
 iptables -A INPUT -j DROP
