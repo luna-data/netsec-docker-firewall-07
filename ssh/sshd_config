@@ -1,0 +1,7 @@
+Port 22
+PermitRootLogin no
+PermitEmptyPasswords no
+PasswordAuthentication yes
+AuthenticationMethods password
+AllowUsers fwadmin
+DisableForwarding yes
