@@ -7,8 +7,8 @@ services:
     sysctls:
       - net.ipv4.ip_forward=1  # 받은 패킷을 웹서버로 전달 허용
     environment:
-      - ADMIN_IP: ${ADMIN_IP:?관리자 IP를 설정하세요}   # 방화벽이 실제로 보는 관리자 클라이언트 IPv4
-      - ENABLE_SSH: "1"           # 관리자 SSH 켜기 (3번)
+      - ADMIN_IP=${ADMIN_IP:?관리자 IP를 설정하세요}   # 방화벽이 실제로 보는 관리자 클라이언트 IPv4
+      - ENABLE_SSH=1          # 관리자 SSH 켜기 (3번)
     volumes:
       - ./ssh/sshd_config:/etc/ssh/sshd_config.team:ro   # 3번 SSH 설정, 읽기 전용
     ports:
