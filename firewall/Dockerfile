@@ -1,29 +1,26 @@
-# Ubuntu 24.04 기반 방화벽 컨테이너
+# Ubuntu 24.04 기반 방화벽 및 HTTP 프록시 컨테이너
 FROM ubuntu:24.04
 
-# 필요한 프로그램 설치
-# iptables: 방화벽 규칙 관리
-# iproute2: 네트워크 설정 확인
-# nginx: 웹서버로 요청 전달
-
+# iptables: 접근 제어 / nginx: HTTP 프록시 / openssh-server: 관리자 SSH
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-    iptables \
-    iproute2 \
-    nginx \
+        iptables \
+        iproute2 \
+        nginx \
+        openssh-server \
+        passwd \
     && rm -rf /var/lib/apt/lists/*
 
-# Ubuntu의 기본 Nginx 사이트 설정 제거
-RUN rm -f /etc/nginx/sites-enabled/default
+# 기본 Nginx 사이트 제거 및 관리자 계정 준비 (비밀번호는 실습 시 별도 설정)
+RUN rm -f /etc/nginx/sites-enabled/default && \
+    useradd --create-home --shell /bin/bash fwadmin && \
+    rm -f /etc/ssh/ssh_host_*
 
-# 작성한 Nginx 설정 파일 복사
 COPY nginx.conf /etc/nginx/conf.d/firewall-proxy.conf
-
-# 기존 방화벽 규칙 파일 복사
 COPY firewall.sh /usr/local/bin/firewall.sh
+COPY start.sh /usr/local/bin/start.sh
 
-# HTTP 80번 포트 사용
-EXPOSE 80
+# TCP 22는 3번 팀원의 SSH 설정이 마운트되고 ENABLE_SSH=1일 때 사용
+EXPOSE 80 22
 
-# 방화벽 규칙 적용 후 Nginx 실행
-CMD ["sh", "-c", "sh /usr/local/bin/firewall.sh && exec nginx -g 'daemon off;'"]
+CMD ["sh", "/usr/local/bin/start.sh"]
