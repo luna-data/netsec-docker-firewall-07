@@ -1,0 +1,45 @@
+services:
+  firewall:
+    build:
+      context: ./firewall
+      args:
+        ADMIN_PW: ${ADMIN_PW}
+    container_name: firewall
+    cap_add:
+      - NET_ADMIN              # iptables 사용 권한
+    sysctls:
+      - net.ipv4.ip_forward=1  # 받은 패킷을 웹서버로 전달 허용
+    environment:
+      - ADMIN_IP=${ADMIN_IP}
+      - WEB_IP=172.30.0.10
+    ports:
+      - "80:80"                # 웹 서비스 입구
+      - "2222:22"              # 관리자 SSH 입구
+    networks:
+      outside:
+        ipv4_address: 172.20.0.2
+      inside:
+        ipv4_address: 172.30.0.2
+    restart: unless-stopped
+
+  web:
+    image: nginx:alpine
+    container_name: web
+    volumes:
+      - ./web/html:/usr/share/nginx/html:ro
+    networks:
+      inside:
+        ipv4_address: 172.30.0.10
+    # ports 없음: 웹서버는 외부에 직접 노출되지 않고 방화벽을 거쳐서만 접근
+    restart: unless-stopped
+
+networks:
+  outside:
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24
+  inside:
+    internal: true             # 외부로 나가는 경로 없음
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
