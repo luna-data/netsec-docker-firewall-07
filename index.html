@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Secure Web Server</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a2e;
+      --line: #23304d;
+      --text: #e8ecf5;
+      --muted: #8a97b2;
+      --accent: #4f8cff;
+      --ok: #2fbf71;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .page { width: 1200px; max-width: 100%; margin: 0 auto; padding: 72px 48px 56px; }
+
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: var(--muted); }
+    .mark { width: 12px; height: 12px; border-radius: 3px; background: var(--accent); }
+    .status {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 14px; border: 1px solid rgba(47,191,113,0.35); border-radius: 999px;
+      background: rgba(47,191,113,0.10); color: var(--ok); font-size: 13px; font-weight: 600;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+
+    .eyebrow { color: var(--accent); font-size: 14px; font-weight: 700; letter-spacing: 0.08em; margin-bottom: 16px; }
+    h1 { font-size: 48px; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 20px; }
+    .lead { font-size: 18px; color: var(--muted); max-width: 640px; margin-bottom: 56px; }
+
+    .flow {
+      display: flex; align-items: center; gap: 16px;
+      padding: 32px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel);
+      margin-bottom: 24px;
+    }
+    .node { flex: 1; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+    .node.fw { border: 1.5px solid var(--accent); background: rgba(79,140,255,0.08); }
+    .node-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    .node-name { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .node-meta { font-size: 13px; color: var(--muted); font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+    .arrow { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; font-weight: 600; min-width: 72px; }
+    .arrow-line { width: 72px; height: 2px; background: #4a5a7e; position: relative; }
+    .arrow-line::after {
+      content: ""; position: absolute; right: -1px; top: -4px;
+      border-left: 8px solid #4a5a7e; border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 24px; }
+    .card { padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+    .card-label { font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 10px; }
+    .card-value { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .card-desc { font-size: 14px; color: var(--muted); }
+
+    .team { padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); display: flex; justify-content: space-between; align-items: center; }
+    .team-name { font-size: 18px; font-weight: 700; }
+    .members { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; color: var(--text); }
+
+    footer { margin-top: 48px; font-size: 12px; color: var(--muted); text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="top">
+      <div class="brand"><span class="mark"></span>SECURE WEB SERVER</div>
+      <div class="status"><span class="dot"></span>방화벽을 통해 연결됨</div>
+    </div>
+
+    <div class="eyebrow">DOCKER · FIREWALL · NGINX</div>
+    <h1>도커 기반 안전한<br>Linux 웹서버</h1>
+    <p class="lead">이 페이지는 방화벽 컨테이너를 거쳐 TCP 80으로만 제공됩니다. 웹서버는 외부에 직접 노출되지 않습니다.</p>
+
+    <div class="flow">
+      <div class="node">
+        <div class="node-label">CLIENT</div>
+        <div class="node-name">사용자</div>
+        <div class="node-meta">http://&lt;server-ip&gt;</div>
+      </div>
+      <div class="arrow"><span>TCP 80</span><div class="arrow-line"></div></div>
+      <div class="node fw">
+        <div class="node-label">FIREWALL</div>
+        <div class="node-name">방화벽 컨테이너</div>
+        <div class="node-meta">iptables · default DROP</div>
+      </div>
+      <div class="arrow"><span>80만 전달</span><div class="arrow-line"></div></div>
+      <div class="node">
+        <div class="node-label">WEB</div>
+        <div class="node-name">웹서버 컨테이너</div>
+        <div class="node-meta">server ip</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-label">웹서버</div>
+        <div class="card-value">nginx:alpine</div>
+        <div class="card-desc">공개 이미지 사용, inside 네트워크에만 연결</div>
+      </div>
+      <div class="card">
+        <div class="card-label">허용 서비스</div>
+        <div class="card-value">TCP 80</div>
+        <div class="card-desc">웹 외 모든 접근은 방화벽에서 차단</div>
+      </div>
+      <div class="card">
+        <div class="card-label">관리자 접속</div>
+        <div class="card-value">SSH · 허용 IP만</div>
+      </div>
+    </div>
+
+    <div class="team">
+      <div><div class="node-label">TEAM</div><div class="team-name">네트워크 보안 7조</div></div>
+      <div class="members">
+        <span class="chip">김홍빈</span><span class="chip">정예은</span><span class="chip">정유진</span><span class="chip">박미소</span><span class="chip">윤가람</span>
+      </div>
+    </div>
+
+    <footer>Network Security Team Project · Docker Compose</footer>
+  </div>
+</body>
+</html>
